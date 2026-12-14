@@ -1,0 +1,15 @@
+.progress {
+  width: 100%;
+  height: var(--sds-size-space-200);
+  overflow: hidden;
+  border-radius: var(--sds-size-radius-full);
+  background: var(--sds-color-background-default-tertiary);
+}
+
+.progress__value {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sds-color-background-brand-default);
+  transition: width 200ms linear;
+}

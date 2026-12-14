@@ -1,0 +1,65 @@
+.comment-toolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) 13.5rem 13.5rem auto;
+  gap: var(--sds-size-space-300);
+  align-items: center;
+}
+
+.comment-toolbar > * {
+  min-width: 0;
+}
+
+/* SDS Search */
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+  min-height: 2.5rem;
+  padding: 0 var(--sds-size-space-100) 0 var(--sds-size-space-400);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-full);
+  background: var(--sds-color-background-default-default);
+}
+
+.search:focus-within {
+  outline: var(--sds-size-stroke-focus-ring) solid var(--sds-color-border-default-tertiary);
+}
+
+.search__input {
+  min-width: 0;
+  flex: 1;
+  padding-block: var(--sds-size-space-200);
+  border: 0;
+  background: transparent;
+  color: var(--sds-color-text-default-default);
+  outline: none;
+}
+
+.search__input::placeholder {
+  color: var(--sds-color-text-default-secondary);
+  opacity: 1;
+}
+
+.search__input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+@media (max-width: 52rem) {
+  .comment-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .comment-toolbar .search {
+    grid-column: 1 / -1;
+  }
+
+  .comment-toolbar > .sds-button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 30rem) {
+  .comment-toolbar {
+    grid-template-columns: 1fr;
+  }
+}

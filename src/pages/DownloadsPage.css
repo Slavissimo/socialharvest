@@ -1,0 +1,21 @@
+.downloads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-300);
+}
+
+.downloads__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+}
+
+.downloads__title svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+}
+
+.downloads .sds-card .sds-button {
+  margin-top: var(--sds-size-space-200);
+}

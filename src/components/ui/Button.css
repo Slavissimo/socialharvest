@@ -1,0 +1,69 @@
+/* SDS Button a Icon Button – varianty Primary, Neutral, Subtle; veľkosti Medium a Small. */
+.sds-button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sds-size-space-200);
+  padding: var(--sds-size-space-300);
+  border: var(--sds-size-stroke-border) solid transparent;
+  border-radius: var(--sds-size-radius-200);
+  font-size: var(--sds-typography-body-size-medium);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.sds-button--small {
+  min-height: 2rem;
+  padding: var(--sds-size-space-200);
+  font-size: var(--sds-typography-body-size-small);
+}
+
+.sds-button--primary {
+  border-color: var(--sds-color-border-brand-default);
+  background: var(--sds-color-background-brand-default);
+  color: var(--sds-color-text-brand-on-brand);
+}
+
+.sds-button--primary:hover:not(:disabled) {
+  background: var(--sds-color-background-brand-hover);
+}
+
+.sds-button--neutral {
+  border-color: var(--sds-color-border-default-secondary);
+  background: var(--sds-color-background-default-secondary);
+  color: var(--sds-color-text-default-default);
+}
+
+.sds-button--neutral:hover:not(:disabled) {
+  background: var(--sds-color-background-default-secondary-hover);
+}
+
+.sds-button--subtle {
+  background: transparent;
+  color: var(--sds-color-text-default-default);
+}
+
+.sds-button--subtle:hover:not(:disabled) {
+  background: var(--sds-color-background-default-default-hover);
+}
+
+.sds-button--icon {
+  width: 2.5rem;
+  padding: 0;
+  border-radius: var(--sds-size-radius-full);
+}
+
+.sds-button--icon.sds-button--small {
+  width: 2rem;
+}
+
+.sds-button:disabled {
+  border-color: var(--sds-color-border-disabled-default);
+  background: var(--sds-color-background-disabled-default);
+  color: var(--sds-color-text-disabled-default);
+  cursor: not-allowed;
+}

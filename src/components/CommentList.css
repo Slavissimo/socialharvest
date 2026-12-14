@@ -1,0 +1,43 @@
+.comment-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.comment {
+  display: flex;
+  gap: var(--sds-size-space-300);
+  padding-block: var(--sds-size-space-300);
+  border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+}
+
+.comment--reply {
+  padding-left: var(--sds-size-space-1200);
+}
+
+.comment__body {
+  min-width: 0;
+}
+
+.comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sds-size-space-200);
+  margin-bottom: var(--sds-size-space-100);
+  font-size: var(--sds-typography-body-size-small);
+}
+
+.comment__author {
+  font-weight: var(--sds-typography-body-font-weight-strong);
+}
+
+@media (max-width: 35rem) {
+  .comment--reply {
+    padding-left: var(--sds-size-space-600);
+  }
+}
+
+/* Iniciály autora ako v komponente Comment Item z prototypu (tmavý kruh). */
+.comment .sds-avatar {
+  background: var(--sds-color-background-brand-default);
+  color: var(--sds-color-text-brand-on-brand);
+}

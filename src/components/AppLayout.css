@@ -1,0 +1,24 @@
+.app-shell {
+  min-height: 100dvh;
+  background: var(--sds-color-background-default-default);
+}
+
+#main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 200;
+  top: var(--sds-size-space-200);
+  left: var(--sds-size-space-200);
+  padding: var(--sds-size-space-300) var(--sds-size-space-400);
+  border-radius: var(--sds-size-radius-200);
+  background: var(--sds-color-background-brand-default);
+  color: var(--sds-color-text-brand-on-brand);
+  translate: 0 -200%;
+}
+
+.skip-link:focus {
+  translate: 0 0;
+}

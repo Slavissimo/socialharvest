@@ -1,0 +1,20 @@
+.link-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-400);
+  margin-bottom: var(--sds-size-space-800);
+}
+
+.page > .sds-notification {
+  margin-bottom: var(--sds-size-space-600);
+}
+
+/* Textové tlačidlo vyzerajúce ako odkaz (SDS Text Link). */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sds-color-text-default-default);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

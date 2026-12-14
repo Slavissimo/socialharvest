@@ -1,0 +1,42 @@
+.page > .sds-notification {
+  margin-bottom: var(--sds-size-space-600);
+}
+
+.comments-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+  margin-bottom: var(--sds-size-space-600);
+  overflow-wrap: anywhere;
+}
+
+.comments-meta svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.comments-meta a {
+  color: inherit;
+}
+
+.comments-partial {
+  margin-top: calc(-1 * var(--sds-size-space-400));
+  margin-bottom: var(--sds-size-space-600);
+  color: var(--sds-color-text-warning-secondary);
+}
+
+.comments-results {
+  margin-block: var(--sds-size-space-400) var(--sds-size-space-200);
+  color: var(--sds-color-text-default-secondary);
+}
+
+.comments-results strong {
+  color: var(--sds-color-text-default-default);
+}
+
+.comments-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sds-size-space-600);
+}

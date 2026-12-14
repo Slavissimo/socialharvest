@@ -1,87 +1,111 @@
-import { FormEvent, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import CommentList from "../components/CommentList";
+import CommentToolbar, { type KindFilter, type PeriodFilter } from "../components/CommentToolbar";
 import ExportDialog from "../components/ExportDialog";
-import { Button, Notification, PageTitle, SelectField } from "../components/ui";
-import { comments, visibleCommentIds } from "../data/mockData";
+import { NETWORK_LOGOS } from "../components/NetworkTags";
+import PageTitle from "../components/PageTitle";
+import { Button, EmptyState, Notification } from "../components/ui";
+import { useApp } from "../context/AppContext";
+import { generateComments } from "../data/mockData";
+import usePageTitle from "../hooks/usePageTitle";
+import { daysBefore, fileDate, formatDate } from "../lib/dates";
+import { buildExport, saveFile, type ExportFormat } from "../lib/exporters";
+import { NETWORK_LOCATIVE, shortLink } from "../lib/networks";
+import { countLabel, normalize, ofCount, plural } from "../lib/text";
+import "./CommentsPage.css";
 
-function normalize(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("sk");
-}
+const PAGE_SIZE = 20;
 
 export default function CommentsPage() {
+  const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const isEmptyPost = params.get("empty") === "1";
-  const [draftSearch, setDraftSearch] = useState("");
+  const { downloads, recordExport } = useApp();
+  const download = downloads.find((item) => item.id === id);
+  usePageTitle(download ? `Komentáre (${download.downloadedComments})` : "Sťahovanie sa nenašlo");
+
+  const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
-  const [kind, setKind] = useState("all");
-  const [dateFilter, setDateFilter] = useState("all");
+  const [kind, setKind] = useState<KindFilter>("all");
+  const [period, setPeriod] = useState<PeriodFilter>("all");
+  const [visible, setVisible] = useState(PAGE_SIZE);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [exportedFile, setExportedFile] = useState("");
+  const [showDownloaded, setShowDownloaded] = useState(Boolean(location.state?.justDownloaded));
+
+  const comments = useMemo(
+    () => (download ? generateComments(download) : []),
+    [download?.id, download?.downloadedComments],
+  );
+
+  const periodStart =
+    download && period !== "all" ? daysBefore(download.downloadedAt, Number(period)) : null;
 
   const filtered = useMemo(() => {
-    if (isEmptyPost) return [];
     const query = normalize(search);
     return comments.filter((comment) => {
-      const matchesSearch =
-        !query || normalize(`${comment.author} ${comment.text}`).includes(query);
-      const matchesKind = kind === "all" || (kind === "replies" ? comment.reply : !comment.reply);
-      const day = Number(comment.date.slice(-2));
-      const matchesDate = dateFilter === "all" || (dateFilter === "7" ? day >= 11 : day >= 1);
-      return matchesSearch && matchesKind && matchesDate;
+      if (query && !normalize(`${comment.author} ${comment.text}`).includes(query)) return false;
+      if (kind === "comments" && comment.reply) return false;
+      if (kind === "replies" && !comment.reply) return false;
+      if (periodStart && new Date(comment.date) < periodStart) return false;
+      return true;
     });
-  }, [search, kind, dateFilter, isEmptyPost]);
+  }, [comments, search, kind, periodStart?.getTime()]);
 
-  const displayed = filtered
-    .filter((comment) => visibleCommentIds.has(((comment.id - 1) % 6) + 1))
-    .slice(0, 12);
-
-  function submitSearch(event: FormEvent) {
-    event.preventDefault();
-    setSearch(draftSearch.trim());
+  if (!download) {
+    return (
+      <div className="page fade-in">
+        <PageTitle>Sťahovanie sa nenašlo</PageTitle>
+        <EmptyState
+          title="Tieto komentáre už nie sú uložené"
+          actions={
+            <Button variant="neutral" onClick={() => navigate("/stiahnute")}>
+              Otvoriť Moje sťahovania
+            </Button>
+          }
+        >
+          Možno boli stiahnuté v inom prehliadači. Stiahni ich znova z odkazu na príspevok.
+        </EmptyState>
+      </div>
+    );
   }
 
-  function exportComments(format: string, anonymous: boolean) {
-    const filename = `komentare_instagram_2026-11-18.${format}`;
-    const exportData = filtered.map((comment, index) => ({
-      ...comment,
-      author: anonymous ? `Autor ${index + 1}` : comment.author,
-    }));
-    const content =
-      format === "json"
-        ? JSON.stringify(exportData, null, 2)
-        : [
-            "Autor,Dátum,Komentár",
-            ...exportData.map(
-              (item) => `"${item.author}","${item.dateLabel}","${item.text.replaceAll('"', '""')}"`,
-            ),
-          ].join("\n");
-    const blob = new Blob([content], {
-      type: format === "json" ? "application/json" : "text/csv;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
+  const Logo = NETWORK_LOGOS[download.network];
+  const isFiltered = Boolean(search) || kind !== "all" || period !== "all";
+  const partial = download.downloadedComments < download.totalComments;
+
+  function resetPaging() {
+    setVisible(PAGE_SIZE);
+  }
+
+  function exportComments(format: ExportFormat, anonymize: boolean) {
+    if (!download) return;
+    const filename = `komentare_${download.network.toLowerCase()}_${fileDate(download.downloadedAt)}${isFiltered ? "_vyber" : ""}.${format}`;
+    saveFile(buildExport(filtered, format, anonymize), filename);
+    recordExport(download.id);
     setDialogOpen(false);
-    setExportedFile(filename);
+    setExportedFile(`${filename}${anonymize ? " (mená autorov sú nahradené)" : ""}`);
   }
-
-  const total = isEmptyPost ? 0 : 300;
 
   return (
-    <main className="page page--wide fade-in">
+    <div className="page page--wide fade-in">
+      {showDownloaded && !exportedFile && (
+        <Notification
+          tone="positive"
+          title="Komentáre sú stiahnuté"
+          onClose={() => setShowDownloaded(false)}
+        >
+          Uložili sme ich do Mojich sťahovaní, nájdeš ich tam aj neskôr.
+        </Notification>
+      )}
       {exportedFile && (
         <Notification
+          tone="positive"
           title="Export je hotový"
           onClose={() => setExportedFile("")}
-          action={
-            <Button variant="secondary" onClick={() => navigate("/downloads")}>
+          actions={
+            <Button variant="neutral" size="small" onClick={() => navigate("/stiahnute")}>
               Otvoriť Moje sťahovania
             </Button>
           }
@@ -89,98 +113,131 @@ export default function CommentsPage() {
           Súbor {exportedFile} sa stiahol do priečinka Stiahnuté.
         </Notification>
       )}
-      <PageTitle>Komentáre ({total})</PageTitle>
-      <p className="sds-hint">
-        {isEmptyPost
-          ? "Reddit · stiahnuté 10. 11. 2026 · reddit.com/r/Slovakia"
-          : "Instagram · stiahnuté 18. 11. 2026 · instagram.com/p/C8xYz12AbCd"}
+
+      <PageTitle>Komentáre ({download.downloadedComments.toLocaleString("sk-SK")})</PageTitle>
+      <p className="comments-meta text-secondary text-small">
+        <Logo aria-hidden="true" focusable="false" />
+        <span>
+          {download.network} · {download.title} · stiahnuté {formatDate(download.downloadedAt)} ·{" "}
+          <a href={download.url} target="_blank" rel="noreferrer">
+            {shortLink(download.url)}
+            <span className="sr-only"> (otvorí sa v novom okne)</span>
+          </a>
+        </span>
       </p>
-      {!isEmptyPost && (
+      {partial && (
+        <p className="comments-partial text-small">
+          Sťahovanie bolo prerušené: máš {download.downloadedComments} z{" "}
+          {ofCount(download.totalComments)}. <Link to="/">Stiahnuť znova</Link>
+        </p>
+      )}
+
+      {download.downloadedComments === 0 ? (
+        <EmptyState
+          title="Príspevok zatiaľ nemá žiadne komentáre"
+          actions={
+            <Button variant="neutral" onClick={() => navigate("/")}>
+              Vložiť iný odkaz
+            </Button>
+          }
+        >
+          Keď sa pri príspevku objavia komentáre, môžeš ho stiahnuť znova.
+        </EmptyState>
+      ) : (
         <>
-          <div className="comments-toolbar">
-            <form className="search-box" onSubmit={submitSearch}>
-              <label htmlFor="comment-search" className="sr-only">
-                Hľadať v komentároch
-              </label>
-              <input
-                id="comment-search"
-                value={draftSearch}
-                onChange={(event) => setDraftSearch(event.target.value)}
-                placeholder="Hľadať v komentároch"
-              />
-              <Button variant="icon" type="submit" aria-label="Hľadať">
-                <img
-                  className="sds-icon sds-icon--small"
-                  src="/assets/a78752faf5454c26.svg"
-                  alt=""
-                />
-              </Button>
-            </form>
-            <SelectField
-              label="Typ komentára"
-              hideLabel
-              value={kind}
-              onChange={(event) => setKind(event.target.value)}
+          <CommentToolbar
+            searchDraft={searchDraft}
+            onSearchDraftChange={setSearchDraft}
+            onSearch={(value) => {
+              setSearch(value);
+              resetPaging();
+            }}
+            kind={kind}
+            onKindChange={(value) => {
+              setKind(value);
+              resetPaging();
+            }}
+            period={period}
+            onPeriodChange={(value) => {
+              setPeriod(value);
+              resetPaging();
+            }}
+            onExport={() => setDialogOpen(true)}
+            exportDisabled={filtered.length === 0}
+          />
+
+          <p className="comments-results text-small" aria-live="polite">
+            {search && filtered.length > 0 && (
+              <strong>
+                {countLabel(filtered.length)}{" "}
+                {plural(filtered.length, "obsahuje", "obsahujú", "obsahuje")} „{search}“.{" "}
+              </strong>
+            )}
+            Zobrazených {Math.min(visible, filtered.length)} z {ofCount(filtered.length)}
+            {isFiltered && ` (spolu ${download.downloadedComments})`}
+            {periodStart &&
+              ` · obdobie ${formatDate(periodStart)} – ${formatDate(download.downloadedAt)}`}
+          </p>
+
+          {filtered.length > 0 ? (
+            <>
+              <CommentList comments={filtered.slice(0, visible)} query={search} />
+              {visible < filtered.length && (
+                <div className="comments-more">
+                  <Button
+                    variant="neutral"
+                    onClick={() => setVisible((count) => count + PAGE_SIZE)}
+                  >
+                    Zobraziť ďalšie ({Math.min(PAGE_SIZE, filtered.length - visible)})
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : search ? (
+            <EmptyState
+              title={`Žiadny komentár neobsahuje „${search}“`}
+              actions={
+                <Button
+                  variant="neutral"
+                  onClick={() => {
+                    setSearch("");
+                    setSearchDraft("");
+                  }}
+                >
+                  Zrušiť vyhľadávanie
+                </Button>
+              }
             >
-              <option value="all">Všetky komentáre</option>
-              <option value="original">Len komentáre</option>
-              <option value="replies">Len odpovede</option>
-            </SelectField>
-            <SelectField
-              label="Obdobie"
-              hideLabel
-              value={dateFilter}
-              onChange={(event) => setDateFilter(event.target.value)}
-            >
-              <option value="all">Celé obdobie</option>
-              <option value="7">Posledných 7 dní</option>
-              <option value="30">Posledných 30 dní</option>
-            </SelectField>
-            <Button onClick={() => setDialogOpen(true)}>Exportovať</Button>
-          </div>
-          <p className="results-info">Zobrazených {filtered.length} z 300 komentárov</p>
+              Skús iný výraz. Na diakritike nezáleží, „cena“ nájde aj „Cena“ či „ceňa“.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              title="Vo zvolenom výbere nie sú žiadne komentáre"
+              actions={
+                <Button
+                  variant="neutral"
+                  onClick={() => {
+                    setKind("all");
+                    setPeriod("all");
+                  }}
+                >
+                  Zrušiť filtre
+                </Button>
+              }
+            />
+          )}
         </>
       )}
-      {isEmptyPost ? (
-        <section className="empty-state">
-          <h2>Tento príspevok nemá žiadne komentáre</h2>
-          <p>Keď sa pri príspevku objavia komentáre, môžeš ich stiahnuť znova.</p>
-          <Button variant="secondary" onClick={() => navigate("/")}>
-            Nové sťahovanie
-          </Button>
-        </section>
-      ) : displayed.length ? (
-        <ol className="comment-list">
-          {displayed.map((comment) => (
-            <li
-              key={comment.id}
-              className={comment.reply ? "comment-item comment-item--reply" : "comment-item"}
-            >
-              <span className="comment-avatar" aria-hidden="true">
-                {comment.author[0]}
-              </span>
-              <div>
-                <div className="comment-meta">
-                  <strong>{comment.author}</strong>
-                  <span>
-                    {comment.reply ? "Odpoveď · " : ""}
-                    {comment.dateLabel}
-                  </span>
-                </div>
-                <p>{comment.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <section className="empty-state">
-          <h2>Žiadny komentár neobsahuje „{search}“</h2>
-          <p>Skús iný výraz alebo zmeň filtre.</p>
-        </section>
-      )}
+
       {dialogOpen && (
-        <ExportDialog onClose={() => setDialogOpen(false)} onExport={exportComments} />
+        <ExportDialog
+          count={filtered.length}
+          source={`z príspevku ${NETWORK_LOCATIVE[download.network]}`}
+          filtered={isFiltered}
+          onClose={() => setDialogOpen(false)}
+          onExport={exportComments}
+        />
       )}
-    </main>
+    </div>
   );
 }

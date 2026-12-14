@@ -1,0 +1,118 @@
+.site-header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-600);
+  padding: var(--sds-size-space-600) var(--sds-size-space-800);
+  border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  background: var(--sds-color-background-default-default);
+}
+
+.site-header__brand {
+  color: var(--sds-color-text-default-default);
+  font-size: var(--sds-typography-heading-size-base);
+  font-weight: var(--sds-typography-heading-font-weight);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header__nav ul {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+}
+
+/* SDS Navigation Pill */
+.nav-pill {
+  display: block;
+  padding: var(--sds-size-space-200);
+  border-radius: var(--sds-size-radius-200);
+  color: var(--sds-color-text-default-default);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-pill:hover {
+  background: var(--sds-color-background-default-default-hover);
+}
+
+.nav-pill[aria-current="page"] {
+  background: var(--sds-color-background-brand-tertiary);
+  color: var(--sds-color-text-brand-default);
+  font-weight: var(--sds-typography-body-font-weight-strong);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+  margin-left: auto;
+}
+
+.site-header__profile {
+  display: flex;
+  border-radius: var(--sds-size-radius-full);
+}
+
+.site-header__profile[aria-current="page"] .sds-avatar {
+  box-shadow: 0 0 0 var(--sds-size-stroke-focus-ring) var(--sds-color-border-brand-default);
+}
+
+.site-header__menu-button {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  .site-header {
+    padding: var(--sds-size-space-400);
+  }
+
+  .site-header__menu-button {
+    display: inline-flex;
+  }
+
+  .site-header__nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: none;
+    width: 100%;
+    padding: var(--sds-size-space-400);
+    border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+    background: var(--sds-color-background-default-default);
+    box-shadow: var(--sds-effects-drop-shadow-400);
+  }
+
+  .site-header__nav--open {
+    display: block;
+  }
+
+  .site-header__nav ul {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav-pill {
+    padding: var(--sds-size-space-300);
+  }
+}
+
+.site-header__profile {
+  text-decoration: none;
+}
+
+@media (max-width: 35rem) {
+  .site-header {
+    gap: var(--sds-size-space-200);
+  }
+
+  .site-header__brand {
+    font-size: var(--sds-typography-heading-size-small);
+  }
+
+  .site-header__actions {
+    gap: 0;
+  }
+}

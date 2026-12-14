@@ -1,0 +1,56 @@
+.export-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-600);
+  margin-top: var(--sds-size-space-600);
+}
+
+.choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-300);
+}
+
+.choice-group__legend {
+  margin-bottom: var(--sds-size-space-300);
+  font-weight: var(--sds-typography-body-font-weight-strong);
+}
+
+/* SDS Radio Field a Checkbox Field */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sds-size-space-300);
+  cursor: pointer;
+}
+
+.choice input {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  margin-top: var(--sds-size-space-050);
+  accent-color: var(--sds-color-background-brand-default);
+  cursor: pointer;
+}
+
+.choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-100);
+}
+
+.choice__hint,
+.export-form__privacy {
+  color: var(--sds-color-text-default-secondary);
+  font-size: var(--sds-typography-body-size-small);
+}
+
+.export-form__actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 35rem) {
+  .export-form__actions .sds-button {
+    flex: 1;
+  }
+}

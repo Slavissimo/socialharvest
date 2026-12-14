@@ -1,49 +1,37 @@
 [
   {
-    "id": 1,
     "author": "Zuzana K.",
-    "date": "2026-11-05",
-    "dateLabel": "5. 11. 2026",
+    "daysBeforeDownload": 13,
     "text": "Kampaň je super, ale cena 89 € je pre študentov privysoká.",
     "reply": false
   },
   {
-    "id": 2,
     "author": "Marek B.",
-    "date": "2026-11-06",
-    "dateLabel": "6. 11. 2026",
+    "daysBeforeDownload": 12,
     "text": "Súhlasím, cena by mohla byť nižšia.",
     "reply": true
   },
   {
-    "id": 3,
     "author": "Peter H.",
-    "date": "2026-11-08",
-    "dateLabel": "8. 11. 2026",
+    "daysBeforeDownload": 10,
     "text": "Konečne reklama, ktorá nie je trápna. Páči sa mi hudba.",
     "reply": false
   },
   {
-    "id": 4,
     "author": "Lucia M.",
-    "date": "2026-11-13",
-    "dateLabel": "13. 11. 2026",
+    "daysBeforeDownload": 5,
     "text": "Kde sa to dá kúpiť na Slovensku?",
     "reply": false
   },
   {
-    "id": 5,
     "author": "SportLine SK",
-    "date": "2026-11-13",
-    "dateLabel": "13. 11. 2026",
+    "daysBeforeDownload": 5,
     "text": "V našom e-shope aj v predajniach.",
     "reply": true
   },
   {
-    "id": 6,
     "author": "Tomáš R.",
-    "date": "2026-11-16",
-    "dateLabel": "16. 11. 2026",
+    "daysBeforeDownload": 2,
     "text": "Cena je vysoká, za to čakám lepšiu kvalitu.",
     "reply": false
   }

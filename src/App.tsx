@@ -1,25 +1,28 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import Header from "./components/Header";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import AppLayout from "./components/AppLayout";
+import { AppProvider } from "./context/AppContext";
 import CommentsPage from "./pages/CommentsPage";
 import ContactPage from "./pages/ContactPage";
 import DownloadsPage from "./pages/DownloadsPage";
 import NewDownloadPage from "./pages/NewDownloadPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import ProfilePage from "./pages/ProfilePage";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <div className="app-shell">
-        <Header />
+    <AppProvider>
+      <BrowserRouter>
         <Routes>
-          <Route path="/" element={<NewDownloadPage />} />
-          <Route path="/comments" element={<CommentsPage />} />
-          <Route path="/downloads" element={<DownloadsPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route element={<AppLayout />}>
+            <Route index element={<NewDownloadPage />} />
+            <Route path="stiahnute" element={<DownloadsPage />} />
+            <Route path="stiahnute/:id" element={<CommentsPage />} />
+            <Route path="profil" element={<ProfilePage />} />
+            <Route path="kontakt" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Routes>
-      </div>
-    </BrowserRouter>
+      </BrowserRouter>
+    </AppProvider>
   );
 }

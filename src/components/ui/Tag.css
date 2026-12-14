@@ -1,0 +1,24 @@
+.sds-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+  padding: var(--sds-size-space-100) var(--sds-size-space-200);
+  border: var(--sds-size-stroke-border) solid transparent;
+  border-radius: var(--sds-size-radius-200);
+  background: var(--sds-color-background-default-secondary);
+  color: var(--sds-color-text-default-default);
+  font-size: var(--sds-typography-body-size-small);
+  line-height: 1.4;
+}
+
+.sds-tag svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.sds-tag--active {
+  border-color: var(--sds-color-border-brand-default);
+  background: var(--sds-color-background-brand-default);
+  color: var(--sds-color-text-brand-on-brand);
+}

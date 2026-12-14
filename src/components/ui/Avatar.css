@@ -1,0 +1,28 @@
+.sds-avatar {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--sds-size-radius-full);
+  background: var(--sds-color-background-brand-tertiary);
+  color: var(--sds-color-text-brand-default);
+  font-weight: var(--sds-typography-body-font-weight-strong);
+  line-height: 1;
+}
+
+.sds-avatar--small {
+  width: var(--sds-size-icon-small);
+  height: var(--sds-size-icon-small);
+  font-size: var(--sds-typography-body-size-small);
+}
+
+.sds-avatar--medium {
+  width: var(--sds-size-icon-large);
+  height: var(--sds-size-icon-large);
+  font-size: var(--sds-typography-body-size-small);
+}
+
+.sds-avatar--large {
+  width: 4rem;
+  height: 4rem;
+  font-size: var(--sds-typography-heading-size-small);
+}

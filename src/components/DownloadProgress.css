@@ -1,0 +1,19 @@
+.download-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-300);
+  padding: var(--sds-size-space-600);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+}
+
+.download-progress__title {
+  font-size: var(--sds-typography-heading-size-small);
+  font-weight: var(--sds-typography-heading-font-weight);
+  line-height: 1.2;
+}
+
+.download-progress__count {
+  font-weight: var(--sds-typography-body-font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}

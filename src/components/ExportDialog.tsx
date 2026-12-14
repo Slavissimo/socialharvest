@@ -1,141 +1,85 @@
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { Button } from "./ui";
+import { useState, type FormEvent } from "react";
+import type { ExportFormat } from "../lib/exporters";
+import { countLabel } from "../lib/text";
+import { Button, Dialog } from "./ui";
+import "./ExportDialog.css";
 
 type ExportDialogProps = {
+  count: number;
+  source: string;
+  filtered: boolean;
   onClose: () => void;
-  onExport: (format: string, anonymous: boolean) => void;
+  onExport: (format: ExportFormat, anonymize: boolean) => void;
 };
 
-export default function ExportDialog({ onClose, onExport }: ExportDialogProps) {
-  const [format, setFormat] = useState("csv");
-  const [anonymous, setAnonymous] = useState(false);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+const FORMATS: { value: ExportFormat; label: string; hint: string }[] = [
+  { value: "csv", label: "CSV", hint: "Otvorí sa v Exceli aj Google Sheets" },
+  { value: "xlsx", label: "XLSX", hint: "Súbor programu Excel" },
+  { value: "json", label: "JSON", hint: "Pre programátorov a ďalšie spracovanie" },
+];
 
-  useEffect(() => {
-    closeRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
-
-  function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      onClose();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
-      'button, input, [href], select, textarea, [tabindex]:not([tabindex="-1"])',
-    );
-    if (!focusable?.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+/** Dialóg exportu: formát súboru (SDS Radio Field) a anonymizácia autorov (SDS Checkbox Field). */
+export default function ExportDialog({
+  count,
+  source,
+  filtered,
+  onClose,
+  onExport,
+}: ExportDialogProps) {
+  const [format, setFormat] = useState<ExportFormat>("csv");
+  const [anonymize, setAnonymize] = useState(false);
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    onExport(format, anonymous);
+    onExport(format, anonymize);
   }
 
   return (
-    <div
-      className="dialog-backdrop"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    <Dialog
+      title="Exportovať komentáre"
+      description={`${countLabel(count)} ${source}${filtered ? " (podľa aktuálneho hľadania a filtrov)" : ""}`}
+      onClose={onClose}
     >
-      <div
-        ref={dialogRef}
-        className="sds-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="export-title"
-        onKeyDown={handleKeys}
-      >
-        <Button
-          ref={closeRef}
-          variant="icon"
-          className="dialog-close"
-          onClick={onClose}
-          aria-label="Zavrieť"
-        >
-          <img className="sds-icon" src="/assets/b899f5b8c24096d6.svg" alt="" />
-        </Button>
-        <h2 id="export-title">Exportovať komentáre</h2>
-        <p>300 komentárov z príspevku na Instagrame</p>
-        <form onSubmit={submit}>
-          <fieldset className="option-group">
-            <legend>Formát súboru</legend>
-            <label>
+      <form className="export-form" onSubmit={submit}>
+        <fieldset className="choice-group">
+          <legend className="choice-group__legend">Formát súboru</legend>
+          {FORMATS.map((item) => (
+            <label key={item.value} className="choice">
               <input
                 type="radio"
                 name="format"
-                value="csv"
-                checked={format === "csv"}
-                onChange={(event) => setFormat(event.target.value)}
+                value={item.value}
+                checked={format === item.value}
+                onChange={() => setFormat(item.value)}
               />
               <span>
-                <strong>CSV</strong>
-                <small>Otvorí sa v Exceli aj Google Sheets</small>
+                <span className="choice__label">{item.label}</span>
+                <span className="choice__hint">{item.hint}</span>
               </span>
             </label>
-            <label>
-              <input
-                type="radio"
-                name="format"
-                value="xlsx"
-                checked={format === "xlsx"}
-                onChange={(event) => setFormat(event.target.value)}
-              />
-              <span>
-                <strong>XLSX</strong>
-                <small>Súbor programu Excel</small>
-              </span>
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="format"
-                value="json"
-                checked={format === "json"}
-                onChange={(event) => setFormat(event.target.value)}
-              />
-              <span>
-                <strong>JSON</strong>
-                <small>Pre programátorov a ďalšie spracovanie</small>
-              </span>
-            </label>
-          </fieldset>
-          <label className="check-option">
-            <input
-              type="checkbox"
-              checked={anonymous}
-              onChange={(event) => setAnonymous(event.target.checked)}
-            />
-            <span>
-              <strong>Bez mien autorov</strong>
-              <small>Mená nahradíme označením Autor 1, Autor 2…</small>
-            </span>
-          </label>
-          <p className="privacy-note">
-            Komentáre obsahujú osobné údaje autorov. Exportuj len to, čo naozaj potrebuješ.
-          </p>
-          <div className="dialog-actions">
-            <Button variant="secondary" onClick={onClose}>
-              Zrušiť
-            </Button>
-            <Button type="submit">Exportovať</Button>
-          </div>
-        </form>
-      </div>
-    </div>
+          ))}
+        </fieldset>
+        <label className="choice">
+          <input
+            type="checkbox"
+            checked={anonymize}
+            onChange={(event) => setAnonymize(event.target.checked)}
+          />
+          <span>
+            <span className="choice__label">Bez mien autorov</span>
+            <span className="choice__hint">Mená nahradíme označením Autor 1, Autor 2…</span>
+          </span>
+        </label>
+        <p className="export-form__privacy">
+          Komentáre obsahujú osobné údaje autorov. Exportuj len to, čo naozaj potrebuješ.
+        </p>
+        <div className="actions export-form__actions">
+          <Button variant="neutral" onClick={onClose}>
+            Zrušiť
+          </Button>
+          <Button type="submit">Exportovať</Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

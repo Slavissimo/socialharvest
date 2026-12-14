@@ -1,70 +1,78 @@
 import { useEffect, useState } from "react";
-import { FiMenu, FiSun, FiX } from "react-icons/fi";
-import { Link, NavLink } from "react-router-dom";
-import { Button } from "./ui";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { useApp } from "../context/AppContext";
+import { Avatar, Button, Icon } from "./ui";
+import "./Header.css";
 
-const navItems = [
+const NAV_ITEMS = [
   { to: "/", label: "Nové sťahovanie" },
-  { to: "/downloads", label: "Moje sťahovania" },
-  { to: "/contact", label: "Kontakt" },
+  { to: "/stiahnute", label: "Moje sťahovania" },
+  { to: "/kontakt", label: "Kontakt" },
 ];
 
+/** SDS Header: logo, navigácia, prepínač témy a profil. Na mobile sa navigácia skryje do menu. */
 export default function Header() {
+  const { theme, toggleTheme, profile } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dark, setDark] = useState(() => localStorage.getItem("theme") === "dark");
+  const location = useLocation();
+  const dark = theme === "dark";
+
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  }, [dark]);
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <header className="site-header">
-      <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
+      <Link to="/" className="site-header__brand">
         SocialHarvest
       </Link>
       <nav
-        id="mobile-navigation"
-        className={`main-nav ${menuOpen ? "main-nav--open" : ""}`}
+        id="main-navigation"
+        className={`site-header__nav ${menuOpen ? "site-header__nav--open" : ""}`}
         aria-label="Hlavná navigácia"
       >
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === "/"}
-            onClick={() => setMenuOpen(false)}
-            className={({ isActive }) => (isActive ? "nav-link nav-link--active" : "nav-link")}
-          >
-            {item.label}
-          </NavLink>
-        ))}
+        <ul>
+          {NAV_ITEMS.map((item) => (
+            <li key={item.to}>
+              <NavLink to={item.to} end={item.to === "/"} className="nav-pill">
+                {item.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <div className="header-actions">
+      <div className="site-header__actions">
         <Button
-          variant="icon"
-          aria-label={dark ? "Zapnúť svetlú tému" : "Zapnúť tmavú tému"}
-          onClick={() => setDark((value) => !value)}
+          variant="subtle"
+          iconOnly
+          onClick={toggleTheme}
+          aria-label={dark ? "Prepnúť na svetlý režim" : "Prepnúť na tmavý režim"}
+          title={dark ? "Svetlý režim" : "Tmavý režim"}
         >
-          {dark ? (
-            <FiSun aria-hidden="true" />
-          ) : (
-            <img className="sds-icon" src="/assets/93686dd3e10969ab.svg" alt="" />
-          )}
+          <Icon name={dark ? "sun" : "moon"} />
         </Button>
-        <Link to="/profile" className="profile-link" aria-label="Profil Anny Novákovej">
-          <img src="/assets/b2e219bf69d72080.png" alt="" />
-          <img className="sds-icon" src="/assets/a7a20ca69c0457ca.svg" alt="" />
-        </Link>
-        <Button
-          variant="icon"
-          className="menu-button"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          aria-label={menuOpen ? "Zavrieť menu" : "Otvoriť menu"}
-          onClick={() => setMenuOpen((value) => !value)}
+        <NavLink
+          to="/profil"
+          className="site-header__profile"
+          aria-label={`Profil: ${profile.name}`}
         >
-          {menuOpen ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
+          <Avatar name={profile.name} />
+        </NavLink>
+        <Button
+          variant="subtle"
+          iconOnly
+          className="site-header__menu-button"
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          aria-label={menuOpen ? "Zavrieť menu" : "Otvoriť menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <Icon name={menuOpen ? "x" : "menu"} />
         </Button>
       </div>
     </header>
