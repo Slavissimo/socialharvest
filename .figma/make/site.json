@@ -1,0 +1,10 @@
+{
+  "description": "Download, search, filter, and export social media post comments from Facebook, Instagram, X, and Reddit in CSV, XLSX, or JSON.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
